@@ -1,0 +1,48 @@
+InfoPusher 样张生成报告
+生成时间：2026-12-23 11:51:55 CST
+抓取：12/14 个源成功，共 135 条；丢弃无有效链接 0 条
+各源条数：
+  - Apple Newsroom: 10
+  - 中新网·财经: 10
+  - 中新网·即时新闻: 15
+  - 中国政府网·要闻: 20
+  - 中国政府网·最新政策: 8
+  - IT之家: 12
+  - InfoQ 中文: 10
+  - 量子位: 10
+  - OpenAI News: 10
+  - Google DeepMind: 10
+  - Google Blog: 10
+  - NVIDIA Blog: 10
+  - Microsoft AI Blog: 失败
+  - Hugging Face Blog: 失败
+抓取失败源：
+  - Microsoft AI Blog: ConnectionError: HTTPSConnectionPool(host='www.microsoft.com', port=443): Read timed out.
+  - Hugging Face Blog: ConnectTimeout: HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /blog/feed.xml (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000016A4020A210>, 'Connection to huggingface.co timed out. (connect timeout=15)'))
+候选条目 135 条：P0 8 / 即时高优先级 17 / 普通 110
+即时提醒样张展示 4 条：
+  - [p0] Anthropic Claude 5.6 取消格式保证，AI 失败请求照样扣你的钱  <-- re:Claude\s?[456]
+  - [p0] 海南自贸港封关运作成效显现 “零关税”带来多重利好  <-- 关税
+  - [high] 奇点已至！刚刚，Claude Code之父发表长文：人类只剩想象力  <-- 刚刚
+  - [high] 【视频】中共中央政治局常务委员会召开会议 研究部署甘肃会宁抗震救灾工作 中共中央总书记习近平主持会议  <-- 中共中央
+早报样张 18 条（微信拆分为 1 条，邮箱 1 封）：
+  1. [normal] 王毅同欧盟外交与安全政策高级代表卡拉斯通电话 | 中国政府网·要闻 | https://www.gov.cn/yaowen/liebiao/202612/content_7089542.htm
+  2. [normal] 中国－中亚外长第七次会晤联合声明 | 中国政府网·要闻 | https://www.gov.cn/yaowen/liebiao/202612/content_7089479.htm
+  3. [normal] 王毅会见土库曼斯坦副外长库尔班诺夫 | 中国政府网·要闻 | https://www.gov.cn/yaowen/liebiao/202612/content_7089478.htm
+  4. [normal] 总书记的人民情怀 | “以高品质生态环境支撑高质量发展” | 中国政府网·要闻 | https://www.gov.cn/yaowen/liebiao/202612/content_7089475.htm
+  5. [normal] 【视频】何立峰会见日本关西经济界访华团 | 中国政府网·要闻 | https://tv.cctv.com/2026/12/21/VIDEFgNF3RNIuYnJzHM8nYb1261221.shtml
+  6. [normal] 习近平听取岑浩辉述职报告 | 中国政府网·要闻 | https://www.gov.cn/yaowen/liebiao/202612/content_7089449.htm
+  7. [normal] Uber 如何验证智能体技能能否提升效果 | InfoQ 中文 | https://www.infoq.cn/article/iJjwo0ADasjXiAthrzyi?utm_source=rss&utm_medium=article
+  8. [normal] .NET 11 ASP.NET Core：支持联合类型、默认采用 OpenAPI 3.2、Blazor AI 组件 | InfoQ 中文 | https://www.infoq.cn/article/4zV0UPDTLEG5P1g5dyuQ?utm_source=rss&utm_medium=article
+  9. [normal] 海信预热 CES 2027：全球首发多基色 Mini LED 技术，RGBC 从背板扩展至面板 | IT之家 | https://www.ithome.com/1/046/103.htm
+  10. [normal] 明天预售、明年 1 月 8 日上市，2027 款极氪 001《蝙蝠侠》联名车型官宣 | IT之家 | https://www.ithome.com/1/046/100.htm
+  11. [normal] Model 3 撞半挂车致驾驶员死亡，特斯拉再因 Autopilot 致命车祸被起诉 | IT之家 | https://www.ithome.com/1/046/099.htm
+  12. [normal] 揭秘 Anthropic“育儿经”：精筛 Claude AI 训练数据，专防它对东家产生敌意 | IT之家 | https://www.ithome.com/1/046/097.htm
+  13. [normal] 马斯克再创历史！星舰两级火箭首次完整回收，均可直接复飞 | 量子位 | https://www.qbitai.com/2026/12/518892.html
+  14. [normal] 教授用Astra突袭博士生课题！伯克利数学系大瓜，“丘成桐都组织800人用AI了” | 量子位 | https://www.qbitai.com/2026/12/518871.html
+  15. [normal] 厘清智能发布Litchi World，推动机器人训练环境随任务扩展 | 量子位 | https://www.qbitai.com/2026/12/518852.html
+  16. [normal] An update on OpenAI’s approach to safety cases | OpenAI News | https://openai.com/index/openai-safety-cases-update
+  17. [normal] 模型决定硬件的时代开始了：一套WALL-B，自变量造出三种机器人 | 量子位 | https://www.qbitai.com/2026/12/518834.html
+  18. [normal] 腾势Z9S预售，迪迪虾也要上车了 | 量子位 | https://www.qbitai.com/2026/12/518830.html
+链接硬校验：全部样张均通过（每条资讯含明文“原文：<URL>”，条目数 == 原文地址行数）
+样张文件：01-微信即时提醒样张.md / 02-P0双通道样张.md / 03-微信早报样张.md / 04-邮箱早报样张.html / 05-邮箱早报纯文本样张.txt

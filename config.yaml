@@ -1,0 +1,228 @@
+# ============================================================
+# InfoPusher 配置（v8 方案）
+# - 即时：PushPlus；P0 最高优先级：PushPlus + ntfy 双发
+# - 早晚报：08:00 / 20:00，微信（18 条）+ 邮箱（18 条，单列分类 HTML）同发
+# - 无免打扰；硬性规则：每条资讯必须附带原文地址（由程序强制校验）
+# ============================================================
+
+timezone: Asia/Shanghai
+state_file: state/state.json
+retention_days: 30            # seen 记录保留天数
+recent_title_days: 3          # 近期即时提醒标题保留天数（用于跨来源重复提醒抑制）
+fetch_timeout: 15             # 单源超时（秒）
+
+# 通道开关（凭据放环境变量 / GitHub Secrets，不写在这里）
+channels:
+  email: true                 # 邮箱：早晚报完整 HTML + 即时兜底 + 系统通知
+  pushplus: true              # 微信：即时提醒 + 早晚报 + 系统通知
+  ntfy_p0: true               # ntfy：P0 最高优先级第二通道 + 系统测试
+
+digest:
+  morning: "08:00"            # 早报起点（起点后 window_hours 小时内任意一次运行发一次）
+  evening: "20:00"            # 晚报起点
+  window_hours: 4             # 补发窗口
+  max_items: 18               # 每期条数（微信与邮箱同一份数据）
+  per_category: 7             # 每个分类上限
+  max_wechat_chars: 5000      # 微信单条正文上限；超出按条拆分为多条，不删条不省链接
+
+categories:
+  policy: 政策
+  tech: 科技与大厂
+  ai: AI 前沿
+
+# -------- P0 最高优先级：标题命中即 PushPlus + ntfy 双发 --------
+# 纯文本为不区分大小写的子串；'re:' 开头为正则（忽略大小写）
+p0_keywords:
+  - 关税
+  - 出口管制
+  - 制裁
+  - 反制
+  - 降准
+  - 降息
+  - 中央经济工作会议
+  - 全国两会
+  - 're:GPT-?[5-9]'
+  - 're:Gemini\s?[3456]'
+  - 're:Claude\s?[456]'
+
+# -------- P1 即时推送：标题命中即 PushPlus --------
+high_keywords:
+  - 中共中央
+  - 中办
+  - 国办
+  - 国常会
+  - 国务院常务会议
+  - 政治局会议
+  - 政府工作报告
+  - 印发
+  - 实体清单
+  - 特别国债
+  - 反垄断
+  - 十五五
+  - 中央一号文件
+  - 're:DeepSeek[-\s]?[VRv]\d'
+  - 're:iPhone\s?\d{2}'
+
+# -------- 信息源 --------
+# type: rss | gov_json
+# default_level: high → 新条目默认即时（P1）；normal → 进简报（命中 P0/P1 词仍即时）
+# 无有效 http(s) 原文链接的条目会在抓取层被丢弃
+sources:
+  # ===================== 政策 =====================
+  - name: 中国政府网·最新政策
+    category: policy
+    type: gov_json
+    url: https://www.gov.cn/zhengce/zuixin/ZUIXINZHENGCE.json
+    default_level: high
+    max_items: 8
+
+  - name: 中国政府网·要闻
+    category: policy
+    type: gov_json
+    url: https://www.gov.cn/yaowen/liebiao/YAOWENLIEBIAO.json
+    default_level: normal
+    max_items: 20
+    high_keywords: [中共中央, 国务院常务会议, 国常会, 中央经济工作会议, 政治局, 全国两会, 政府工作报告, 印发, 关税, 出口管制, 制裁, 反制, 降准, 降息, 中央一号文件, 十五五]
+
+  - name: 中新网·即时新闻
+    category: policy
+    type: rss
+    url: https://www.chinanews.com.cn/rss/scroll-news.xml
+    default_level: normal
+    normal_to_digest: false     # 综合滚动新闻量大且杂：只把命中关键词的即时消息挑出来，其余不进简报
+    max_items: 15
+    high_keywords: [中共中央, 国务院常务会议, 国常会, 政治局, 全国两会, 关税, 出口管制, 实体清单, 制裁, 反制, 降准, 降息, 中央一号文件, 十五五, 央行, 证监会, 财政部, 发改委, LPR, 特别国债, 中央经济工作会议, 医保局]
+
+  - name: 中新网·财经
+    category: policy
+    type: rss
+    url: https://www.chinanews.com.cn/rss/finance.xml
+    default_level: normal
+    normal_to_digest: false     # 财经滚动/行情稿噪声大：只把命中关键词的即时消息挑出来
+    max_items: 10
+    high_keywords: [LPR, 央行, 证监会, 财政部, 发改委, 金融监管总局, 国家统计局, 降准, 降息, 特别国债, 中央经济工作会议, 汇率, 楼市]
+
+  # ===================== 科技与大厂 =====================
+  - name: Apple Newsroom
+    category: tech
+    type: rss
+    url: https://www.apple.com/newsroom/rss-feed.rss
+    default_level: normal
+    max_items: 10
+    high_keywords: [announces, introduces, unveils, debuts, "new Mac", "new iPad", iPhone]
+
+  - name: NVIDIA Blog
+    category: tech
+    type: rss
+    url: https://blogs.nvidia.com/feed/
+    default_level: normal
+    max_items: 10
+    high_keywords: [announces, unveils, introduces, Blackwell, Rubin, GTC]
+
+  - name: Microsoft AI Blog
+    category: tech
+    type: rss
+    url: https://www.microsoft.com/en-us/ai/blog/feed/
+    default_level: normal
+    max_items: 10
+    high_keywords: [announces, introduces, launches, unveils, Copilot]
+
+  - name: Google Blog
+    category: tech
+    type: rss
+    url: https://blog.google/rss/
+    default_level: normal
+    max_items: 10
+    high_keywords: ['re:introduc', 're:announc', 're:launch', 're:unveil', 're:now available', 're:available (today|now)']
+
+  - name: IT之家
+    category: tech
+    type: rss
+    url: https://www.ithome.com/rss/
+    default_level: normal
+    max_items: 12
+    high_keywords:
+      - 涨价
+      - 裁员
+      - 收购
+      - 财报
+      # 国内大厂：标题需同时出现“公司 + 动作”才算即时，避免日常评测/行情刷屏
+      - 're:(华为|鸿蒙|昇腾|麒麟|问界).*(发布|开源|芯片|突破|官宣|上市|商用|量产|新机|交付)'
+      - 're:(阿里|通义|千问|Qwen).*(发布|开源|推出|上线|芯片|投资|合作)'
+      - 're:(腾讯|混元).*(发布|开源|推出|上线|接入|投资)'
+      - 're:(字节|豆包|Seed|火山引擎).*(发布|开源|推出|上线|投资)'
+      - 're:(百度|文心).*(发布|开源|推出|上线)'
+      - 're:(小米|澎湃|玄戒).*(发布|芯片|汽车|交付|量产|上市|突破)'
+      - 're:(DeepSeek|深度求索).*(发布|开源|融资|突破)'
+      - 're:(智谱|MiniMax|月之暗面|Kimi|阶跃星辰|宇树).*(发布|开源|融资|IPO|上市|突破)'
+      - 're:(苹果|Apple|iPhone|iPad|Mac).*(发布|上新|开售|涨价|降价|官宣)'
+
+  - name: InfoQ 中文
+    category: tech
+    type: rss
+    url: https://www.infoq.cn/feed
+    default_level: normal
+    max_items: 10
+
+  # ===================== AI 前沿 =====================
+  - name: OpenAI News
+    category: ai
+    type: rss
+    url: https://openai.com/news/rss.xml
+    default_level: normal
+    max_items: 10
+    high_keywords:
+      - 're:(introduc|announc|launch|releas|unveil)(e|es|ing|ed)?\b'
+      - 're:GPT-[5-9]'
+      - Sora
+      - acquisition
+
+  - name: Google DeepMind
+    category: ai
+    type: rss
+    url: https://deepmind.google/blog/rss.xml
+    default_level: normal
+    max_items: 10
+    high_keywords:
+      - 're:(introduc|announc|launch|releas|unveil)(e|es|ing|ed)?\b'
+      - 're:Gemini\s+Live'
+      - 're:(Genie|Veo|Imagen|Lyria|AlphaFold|AlphaEvolve|AlphaProof)\s?\d'
+
+  - name: Hugging Face Blog
+    category: ai
+    type: rss
+    url: https://huggingface.co/blog/feed.xml
+    default_level: normal
+    max_items: 10
+    high_keywords: [announces, launches, releases, open]
+
+  - name: 量子位
+    category: ai
+    type: rss
+    url: https://www.qbitai.com/feed
+    default_level: normal
+    max_items: 15
+    high_keywords:
+      - 融资
+      - IPO
+      - 收购
+      - 开源
+      - 刚刚
+      - 're:(华为|阿里|腾讯|字节|百度|小米|DeepSeek|智谱|MiniMax|Kimi|月之暗面|阶跃星辰).*(开源|融资|IPO|收购|突破|量产|芯片|财报|反垄断|监管)'
+
+  # arXiv 量大，默认关闭；想追论文把 enabled 改成 true（只进简报，不即时）
+  - name: arXiv cs.AI 最新
+    category: ai
+    type: rss
+    url: https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=10
+    default_level: normal
+    max_items: 10
+    enabled: false
+
+# -------- 可选：简报开头 AI 一句话总览（默认关闭） --------
+# 启用条件：enabled: true 且环境变量 LLM_API_KEY 已设置（DeepSeek 等 OpenAI 兼容接口）；失败自动降级
+llm:
+  enabled: false
+  base_url: https://api.deepseek.com/v1
+  model: deepseek-chat
+  max_tokens: 300

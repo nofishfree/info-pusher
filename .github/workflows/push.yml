@@ -1,0 +1,76 @@
+name: InfoPusher
+
+on:
+  schedule:
+    # 每 5 分钟一次（公开仓库免费分钟数不限；实际触发通常有 5–20 分钟延迟）
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式（test-notify 仅发送系统测试消息，不抓取、不写状态）"
+        type: choice
+        default: run
+        options:
+          - run
+          - test-notify
+
+permissions:
+  contents: write
+
+concurrency:
+  group: info-pusher
+  cancel-in-progress: false
+
+jobs:
+  pusher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+      PUSHPLUS_TOPIC: ${{ secrets.PUSHPLUS_TOPIC }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      SMTP_TO: ${{ secrets.SMTP_TO }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      NTFY_P0_TOPIC: ${{ secrets.NTFY_P0_TOPIC }}
+      NTFY_BASE_URL: ${{ vars.NTFY_BASE_URL }}
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Send test notification (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'test-notify'
+        run: python main.py --test-notify
+
+      - name: Run pusher
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'run'
+        run: python main.py
+
+      - name: Commit state
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain state/state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/state.json
+            git commit -m "chore(state): update push state [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push
+          else
+            echo "state unchanged"
+          fi
